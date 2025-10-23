@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Escape-Spiel – Herbst-Edition (3 Seiten)</title>
+  <style>
+    :root{
+      --bg1:#fff8e7; --bg2:#fef3c7;
+      --leaf1:#f97316; --leaf2:#facc15; --leaf3:#fb923c; --leaf4:#a3e635; --leaf5:#fcd34d;
+      --text:#3b0d0c; --muted:#78350f; --accent:#ea580c; --ok:#16a34a; --bad:#dc2626;
+    }
+    body{margin:0;font-family:'Segoe UI',sans-serif;color:var(--text);background:linear-gradient(180deg,var(--bg1),var(--bg2));overflow-x:hidden;}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 16px;}
+    h1{text-align:center;color:var(--accent);}h2{text-align:center;color:var(--muted);}
+    .page{display:none;animation:fade .5s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Blätter als Grid anordnen */
+    .field{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;justify-items:center;align-items:center;padding:20px;}
+    .leaf{padding:16px;border-radius:60% 40% 40% 60% / 55% 45% 55% 45%;background:var(--leafGradient);color:#3b0d0c;font-weight:600;box-shadow:0 6px 14px rgba(0,0,0,0.15);transform:rotate(var(--rot));width:200px;height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid rgba(0,0,0,0.15);transition:all 0.3s ease;}
+    .leaf.correct{border:2px solid var(--ok);box-shadow:0 6px 14px rgba(22, 163, 74, 0.3);}
+    .leaf.incorrect{border:2px solid var(--bad);box-shadow:0 6px 14px rgba(220, 38, 38, 0.3);}
+    .leaf select{margin-top:6px;border-radius:8px;border:none;padding:6px 10px;font-weight:600;}
+
+    /* Zahlenschloss-Design */
+    .code-panel{text-align:center;margin-top:20px;padding:14px;border-radius:12px;background:rgba(250,204,21,0.2);position:relative;}
+    .combination-lock {
+      background: #8B4513;
+      border: 12px solid #5D4037;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 400px;
+      margin: 0 auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3), inset 0 2px 5px rgba(255,255,255,0.2);
+      position: relative;
+    }
+    .combination-lock:before {
+      content: "";
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 25px;
+      background: #5D4037;
+      border-radius: 10px 10px 0 0;
+    }
+    .combination-lock:after {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 15px;
+      background: #8B4513;
+      border-radius: 5px 5px 0 0;
+    }
+    .lock-title {
+      color: white;
+      font-weight: bold;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    .code-display {
+      font-family: monospace;
+      font-weight: 800;
+      color: var(--accent);
+      font-size: 1.5em;
+      background: rgba(255,255,255,0.9);
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      border: 2px solid #5D4037;
+      letter-spacing: 5px;
+    }
+    .code-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    .number-wheel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wheel-container {
+      position: relative;
+      width: 60px;
+      height: 80px;
+      overflow: hidden;
+      border: 3px solid #5D4037;
+      border-radius: 10px;
+      background: #f5f5f5;
+    }
+    .wheel-numbers {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      transition: transform 0.3s ease;
+    }
+    .wheel-number {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5em;
+      font-weight: bold;
+      border-bottom: 1px solid #ddd;
+    }
+    .wheel-controls {
+      display: flex;
+      flex-direction: column;
+      margin-top: 5px;
+    }
+    .wheel-btn {
+      background: #5D4037;
+      color: white;
+      border: none;
+      width: 25px;
+      height: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel-btn.up {
+      border-radius: 5px 5px 0 0;
+    }
+    .wheel-btn.down {
+      border-radius: 0 0 5px 5px;
+    }
+    .wheel-btn:hover {
+      background: #8B4513;
+    }
+    
+    .btn{cursor:pointer;padding:10px 14px;border-radius:10px;border:none;font-weight:700;background:var(--accent);color:white;margin-top:10px;transition:all 0.3s ease;}
+    .btn:hover{background:#c2410c;transform:translateY(-2px);}
+    .btn:disabled{background:#9ca3af;cursor:not-allowed;transform:none;}
+    .btn-success{background:var(--ok);}
+    .btn-success:hover{background:#15803d;}
+    .progress{display:flex;justify-content:center;gap:10px;margin:20px 0;}
+    .progress-dot{width:12px;height:12px;border-radius:50%;background:#d1d5db;}
+    .progress-dot.active{background:var(--accent);}
+    canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:1000;}
+    .feedback{text-align:center;margin:10px 0;font-weight:600;min-height:24px;}
+    .feedback.correct{color:var(--ok);}
+    .feedback.incorrect{color:var(--bad);}
+    .navigation{display:flex;justify-content:space-between;margin-top:20px;}
+    .instructions{background:rgba(255,255,255,0.7);padding:10px 15px;border-radius:10px;margin-bottom:20px;text-align:center;}
+    .success-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.95);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(255,215,0,0.8);
+      z-index: 1001;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="wrap">
+    <h1>Escape-Spiel – Herbst-Edition 🍁</h1>
+    <p style="text-align:center;color:var(--muted)">Löse alle Aufgaben auf den Blättern! Wenn alle richtig sind, erscheint dein Code. Gib ihn ein, um weiterzukommen.</p>
+    
+    <div class="progress">
+      <div class="progress-dot active" id="progress1"></div>
+      <div class="progress-dot" id="progress2"></div>
+      <div class="progress-dot" id="progress3"></div>
+    </div>
+
+    <section id="page1" class="page active">
+      <div class="instructions">
+        <h2>Seite 1 – Konjunktiv II</h2>
+        <p>Wähle die richtige Form des Konjunktiv II für jede Aussage aus.</p>
+      </div>
+      <div id="field1" class="field"></div>
+      <div class="feedback" id="feedback1"></div>
+      <div class="code-panel">
+        <div class="combination-lock">
+          <div class="lock-title">Zahlenschloss - Seite 1</div>
+          <div>Dein Code: <span id="code1" class="code-display">----</span></div>
+          <div class="code-inputs">
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel1">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="1">▲</button>
+                <button class="wheel-btn down" data-wheel="1">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel2">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="2">▲</button>
+                <button class="wheel-btn down" data-wheel="2">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel3">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="3">▲</button>
+                <button class="wheel-btn down" data-wheel="3">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel4">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="4">▲</button>
+                <button class="wheel-btn down" data-wheel="4">▼</button>
+              </div>
+            </div>
+          </div>
+          <button id="toPage2" class="btn" disabled>Weiter</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page2" class="page">
+      <div class="instructions">
+        <h2>Seite 2 – Präpositionen in der Stadt</h2>
+        <p>Wähle die richtige Präposition für jede Situation aus.</p>
+      </div>
+      <div id="field2" class="field"></div>
+      <div class="feedback" id="feedback2"></div>
+      <div class="code-panel">
+        <div class="combination-lock">
+          <div class="lock-title">Zahlenschloss - Seite 2</div>
+          <div>Dein Code: <span id="code2" class="code-display">----</span></div>
+          <div class="code-inputs">
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel5">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="5">▲</button>
+                <button class="wheel-btn down" data-wheel="5">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel6">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="6">▲</button>
+                <button class="wheel-btn down" data-wheel="6">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel7">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="7">▲</button>
+                <button class="wheel-btn down" data-wheel="7">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel8">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="8">▲</button>
+                <button class="wheel-btn down" data-wheel="8">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="navigation">
+            <button id="backToPage1" class="btn">Zurück</button>
+            <button id="toPage3" class="btn" disabled>Weiter</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page3" class="page">
+      <div class="instructions">
+        <h2>Seite 3 – Verben mit Dativ & Akkusativ</h2>
+        <p>Wähle die richtige Wortstellung für die Verben mit Dativ und Akkusativ.</p>
+      </div>
+      <div id="field3" class="field"></div>
+      <div class="feedback" id="feedback3"></div>
+      <div class="code-panel">
+        <div class="combination-lock">
+          <div class="lock-title">Finales Zahlenschloss</div>
+          <div>Dein Code: <span id="code3" class="code-display">----</span></div>
+          <div>Gib alle drei Codes ein:</div>
+          <div class="code-inputs">
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel9">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="9">▲</button>
+                <button class="wheel-btn down" data-wheel="9">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel10">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="10">▲</button>
+                <button class="wheel-btn down" data-wheel="10">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel11">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="11">▲</button>
+                <button class="wheel-btn down" data-wheel="11">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel12">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="12">▲</button>
+                <button class="wheel-btn down" data-wheel="12">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="code-inputs">
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel13">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="13">▲</button>
+                <button class="wheel-btn down" data-wheel="13">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel14">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="14">▲</button>
+                <button class="wheel-btn down" data-wheel="14">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel15">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="15">▲</button>
+                <button class="wheel-btn down" data-wheel="15">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel16">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="16">▲</button>
+                <button class="wheel-btn down" data-wheel="16">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="code-inputs">
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel17">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="17">▲</button>
+                <button class="wheel-btn down" data-wheel="17">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel18">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="18">▲</button>
+                <button class="wheel-btn down" data-wheel="18">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel19">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="19">▲</button>
+                <button class="wheel-btn down" data-wheel="19">▼</button>
+              </div>
+            </div>
+            <div class="number-wheel">
+              <div class="wheel-container">
+                <div class="wheel-numbers" id="wheel20">
+                  <div class="wheel-number">0</div>
+                  <div class="wheel-number">1</div>
+                  <div class="wheel-number">2</div>
+                  <div class="wheel-number">3</div>
+                  <div class="wheel-number">4</div>
+                  <div class="wheel-number">5</div>
+                  <div class="wheel-number">6</div>
+                  <div class="wheel-number">7</div>
+                  <div class="wheel-number">8</div>
+                  <div class="wheel-number">9</div>
+                </div>
+              </div>
+              <div class="wheel-controls">
+                <button class="wheel-btn up" data-wheel="20">▲</button>
+                <button class="wheel-btn down" data-wheel="20">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="navigation">
+            <button id="backToPage2" class="btn">Zurück</button>
+            <button id="finish" class="btn" disabled>Feuerwerk 🎆</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const CODES={p1:"4217",p2:"8093",p3:"3654"};
+const $=id=>document.getElementById(id);
+const pages=["page1","page2","page3"];
+const leafColors=["#f97316","#facc15","#fb923c","#a3e635","#fcd34d"];
+let currentPage = 1;
+
+// Funktion zum Mischen von Arrays
+function shuffleArray(array) {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+}
+
+function show(id){
+  pages.forEach(p=>$(p).classList.remove('active'));
+  $(id).classList.add('active');
+  
+  // Update progress dots
+  document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+    if (index < currentPage - 1) {
+      dot.classList.add('active');
+    } else if (index === currentPage - 1) {
+      dot.classList.add('active');
+    } else {
+      dot.classList.remove('active');
+    }
+  });
+}
+
+function createLeaves(containerId,questions){
+  const f=$(containerId);f.innerHTML='';
+  questions.forEach((q,i)=>{
+    const leaf=document.createElement('div');
+    leaf.className='leaf';
+    leaf.style.setProperty('--rot',(Math.random()*10-5)+"deg");
+    leaf.style.setProperty('--leafGradient',`linear-gradient(135deg, ${leafColors[i%leafColors.length]}, #fff5)`);
+    
+    // Antwortmöglichkeiten mischen
+    const shuffledOpts = shuffleArray(q.opts);
+    
+    leaf.innerHTML=`<div>${q.q}</div><select data-index="${i}"><option value="">—</option>${shuffledOpts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    f.appendChild(leaf);
+  });
+}
+
+function checkAll(containerId,questions){
+  const sels=$(containerId).querySelectorAll('select');
+  let allCorrect = true;
+  
+  sels.forEach((s,i)=>{
+    const leaf = s.closest('.leaf');
+    if(s.value === questions[i].a){
+      leaf.classList.remove('incorrect');
+      leaf.classList.add('correct');
+    } else if(s.value !== ""){
+      leaf.classList.remove('correct');
+      leaf.classList.add('incorrect');
+      allCorrect = false;
+    } else {
+      leaf.classList.remove('correct', 'incorrect');
+      allCorrect = false;
+    }
+  });
+  
+  return allCorrect;
+}
+
+function updateFeedback(containerId, questions, feedbackId) {
+  const allCorrect = checkAll(containerId, questions);
+  const feedback = $(feedbackId);
+  
+  if (allCorrect) {
+    feedback.textContent = "✓ Alle Antworten sind richtig!";
+    feedback.className = "feedback correct";
+  } else {
+    feedback.textContent = "Bitte überprüfe deine Antworten.";
+    feedback.className = "feedback incorrect";
+  }
+  
+  return allCorrect;
+}
+
+// Zahlenrad-Funktionalität
+function initializeWheels() {
+  const wheelButtons = document.querySelectorAll('.wheel-btn');
+  
+  wheelButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const wheelId = this.getAttribute('data-wheel');
+      const wheel = $(`wheel${wheelId}`);
+      const isUp = this.classList.contains('up');
+      
+      // Aktuelle Position berechnen
+      const currentTransform = wheel.style.transform || 'translateY(0px)';
+      const currentY = parseInt(currentTransform.match(/-?\d+/)[0]) || 0;
+      
+      // Neue Position berechnen (jede Zahl ist 40px hoch)
+      const newY = isUp ? currentY + 40 : currentY - 40;
+      
+      // Begrenzung auf den Bereich 0 bis -360 (für 10 Zahlen)
+      const maxY = 0;
+      const minY = -360; // 9 * 40
+      
+      if (newY <= maxY && newY >= minY) {
+        wheel.style.transform = `translateY(${newY}px)`;
+        
+        // Code überprüfen
+        if (wheelId <= 4) {
+          checkCode1();
+        } else if (wheelId <= 8) {
+          checkCode2();
+        } else {
+          checkFinalCodes();
+        }
+      }
+    });
+  });
+}
+
+const Q1=[
+  {q:"Ich ___ mehr Zeit.",opts:["hätte","würde","wäre"],a:"hätte"},
+  {q:"Es ___ schön, wenn du mir hilfst.",opts:["wäre","würde","hätte"],a:"wäre"},
+  {q:"An deiner Stelle ___ ich den Chef fragen.",opts:["würde","hätte","wäre"],a:"würde"},
+  {q:"Wenn ich Geld ___, kaufte ich ein Rad.",opts:["hätte","wäre","würde"],a:"hätte"},
+  {q:"Ich ___ gern einen Kaffee.",opts:["hätte","würde","könnte"],a:"hätte"},
+  {q:"Wenn es wärmer ___, gingen wir spazieren.",opts:["wäre","würde","hätte"],a:"wäre"},
+  {q:"Ich ___ lieber zu Hause bleiben.",opts:["würde","hätte","könnte"],a:"würde"},
+  {q:"Wenn ich du ___, ...",opts:["wäre","hätte","würde"],a:"wäre"},
+  {q:"Ich ___ dir helfen, aber ich bin krank.",opts:["könnte","hätte","wäre"],a:"könnte"},
+  {q:"Wir ___ gern reisen, aber es ist teuer.",opts:["würden","hätten","wären"],a:"würden"}
+];
+const Q2=[
+  {q:"(wo?) Wir treffen uns ___ Café.",opts:["im","ins","zum"],a:"im"},
+  {q:"(wohin?) Am Sonntag gehen wir ___ Café.",opts:["ins","im","beim"],a:"ins"},
+  {q:"(wo?) Die Kinder sind ___ Park.",opts:["im","in den","zum"],a:"im"},
+  {q:"(wohin?) Die Kinder gehen ___ Park.",opts:["in den","im","am"],a:"in den"},
+  {q:"(wo?) Er arbeitet ___ Rathaus.",opts:["im","ins","zum"],a:"im"},
+  {q:"(wohin?) Er geht ___ Rathaus.",opts:["ins","im","zum"],a:"ins"},
+  {q:"(wo?) Das Fahrrad steht ___ Bahnhof.",opts:["am","zum","beim"],a:"am"},
+  {q:"(wohin?) Ich fahre ___ Bahnhof.",opts:["zum","am","im"],a:"zum"},
+  {q:"(wo?) Die Bücher liegen ___ Tisch.",opts:["auf dem","auf den","an dem"],a:"auf dem"},
+  {q:"(wohin?) Leg das Buch ___ Tisch.",opts:["auf den","auf dem","zum"],a:"auf den"}
+];
+const Q3=[
+  {q:"Ich gebe … morgen.",opts:["dir das Buch","das Buch dir","dich dem Buch"],a:"dir das Buch"},
+  {q:"Kannst du … ausleihen?",opts:["es mir","mir es","mich es"],a:"es mir"},
+  {q:"Sie erklärt … die Regel.",opts:["dem Schüler","den Schüler","die Schüler"],a:"dem Schüler"},
+  {q:"Wir schenken … … .",opts:["unserer Mutter eine Blume","eine Blume unserer Mutter","unsere Mutter eine Blume"],a:"unserer Mutter eine Blume"},
+  {q:"Ich zeige … später.",opts:["dir die Fotos","die Fotos dir","dich die Fotos"],a:"dir die Fotos"},
+  {q:"Der Lehrer gibt … zurück.",opts:["den Schülern die Tests","die Tests den Schülern","die Schülern die Tests"],a:"den Schülern die Tests"},
+  {q:"Kannst du … erklären?",opts:["mir das","das mir","mich das"],a:"mir das"},
+  {q:"Er schickt … morgen.",opts:["ihr eine E-Mail","eine E-Mail ihr","sie eine E-Mail"],a:"ihr eine E-Mail"},
+  {q:"Ich koche … … .",opts:["meinen Freunden eine Suppe","eine Suppe meinen Freunden","meine Freunde eine Suppe"],a:"meinen Freunden eine Suppe"},
+  {q:"Gib … bitte!",opts:["mir das Salz","das Salz mir","mich das Salz"],a:"mir das Salz"}
+];
+
+createLeaves('field1',Q1);
+createLeaves('field2',Q2);
+createLeaves('field3',Q3);
+initializeWheels();
+
+// Page 1 event listeners
+$('field1').addEventListener('change',()=>{
+  const allCorrect = updateFeedback('field1', Q1, 'feedback1');
+  $('code1').textContent = allCorrect ? CODES.p1 : '----';
+});
+
+function getWheelValue(wheelId) {
+  const wheel = $(`wheel${wheelId}`);
+  const currentTransform = wheel.style.transform || 'translateY(0px)';
+  const currentY = parseInt(currentTransform.match(/-?\d+/)[0]) || 0;
+  
+  // Position in Zahl umwandeln (0-9)
+  return Math.abs(currentY / 40);
+}
+
+function checkCode1() {
+  const code1 = [
+    getWheelValue(1),
+    getWheelValue(2),
+    getWheelValue(3),
+    getWheelValue(4)
+  ].join('');
+  
+  $('toPage2').disabled = code1 !== CODES.p1;
+}
+
+$('toPage2').onclick=()=>{
+  currentPage = 2;
+  show('page2');
+};
+
+// Page 2 event listeners
+$('field2').addEventListener('change',()=>{
+  const allCorrect = updateFeedback('field2', Q2, 'feedback2');
+  $('code2').textContent = allCorrect ? CODES.p2 : '----';
+});
+
+function checkCode2() {
+  const code2 = [
+    getWheelValue(5),
+    getWheelValue(6),
+    getWheelValue(7),
+    getWheelValue(8)
+  ].join('');
+  
+  $('toPage3').disabled = code2 !== CODES.p2;
+}
+
+$('toPage3').onclick=()=>{
+  currentPage = 3;
+  show('page3');
+};
+
+$('backToPage1').onclick=()=>{
+  currentPage = 1;
+  show('page1');
+};
+
+// Page 3 event listeners
+$('field3').addEventListener('change',()=>{
+  const allCorrect = updateFeedback('field3', Q3, 'feedback3');
+  $('code3').textContent = allCorrect ? CODES.p3 : '----';
+});
+
+function checkFinalCodes() {
+  const code1 = [
+    getWheelValue(9),
+    getWheelValue(10),
+    getWheelValue(11),
+    getWheelValue(12)
+  ].join('');
+  
+  const code2 = [
+    getWheelValue(13),
+    getWheelValue(14),
+    getWheelValue(15),
+    getWheelValue(16)
+  ].join('');
+  
+  const code3 = [
+    getWheelValue(17),
+    getWheelValue(18),
+    getWheelValue(19),
+    getWheelValue(20)
+  ].join('');
+  
+  $('finish').disabled = !(code1 === CODES.p1 && code2 === CODES.p2 && code3 === CODES.p3);
+  
+  if (code1 === CODES.p1 && code2 === CODES.p2 && code3 === CODES.p3) {
+    $('finish').classList.add('btn-success');
+  } else {
+    $('finish').classList.remove('btn-success');
+  }
+}
+
+// Großes Feuerwerk
+const canvas=$('fx');const ctx=canvas.getContext('2d');let W,H,particles=[];function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}addEventListener('resize',resize);resize();
+
+function fireworks(){
+  // Erfolgsmeldung anzeigen
+  const successMessage = document.createElement('div');
+  successMessage.className = 'success-message';
+  successMessage.innerHTML = '<h2 style="color: #16a34a; margin-bottom: 10px;">🎉 Erfolg! 🎉</h2><p style="font-size: 1.2em;">Du hast alle Rätsel gelöst!</p><p style="font-size: 1.5em; margin: 10px 0;">🏆</p>';
+  document.body.appendChild(successMessage);
+  
+  // Mehrere Feuerwerke an verschiedenen Positionen
+  const positions = [
+    {x: W*0.2, y: H*0.3},
+    {x: W*0.8, y: H*0.4},
+    {x: W*0.5, y: H*0.2},
+    {x: W*0.3, y: H*0.6},
+    {x: W*0.7, y: H*0.7}
+  ];
+  
+  positions.forEach(pos => {
+    for(let i=0;i<150;i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 6;
+      particles.push({
+        x: pos.x,
+        y: pos.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 50 + Math.random() * 100,
+        color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+        size: 1 + Math.random() * 3
+      });
+    }
+  });
+  
+  // Zusätzliche Explosion nach 1 Sekunde
+  setTimeout(() => {
+    for(let i=0;i<200;i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 8;
+      particles.push({
+        x: W/2,
+        y: H/2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 60 + Math.random() * 120,
+        color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+        size: 1 + Math.random() * 4
+      });
+    }
+  }, 1000);
+  
+  // Noch eine Explosion nach 2 Sekunden
+  setTimeout(() => {
+    for(let i=0;i<250;i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 4 + Math.random() * 10;
+      particles.push({
+        x: W*0.5,
+        y: H*0.8,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 70 + Math.random() * 150,
+        color: `hsl(${Math.random() * 360}, 100%, 65%)`,
+        size: 1 + Math.random() * 5
+      });
+    }
+  }, 2000);
+  
+  requestAnimationFrame(loop);
+}
+
+function loop(){
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+  ctx.fillRect(0, 0, W, H);
+  
+  particles = particles.filter(p => p.life > 0);
+  
+  for(const p of particles){
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08; // Schwerkraft
+    p.vx *= 0.99; // Luftwiderstand
+    p.vy *= 0.99;
+    p.life -= 1;
+    
+    // Partikel zeichnen
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life / 150;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Funken-Effekt
+    if (Math.random() < 0.1) {
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  
+  ctx.globalAlpha = 1;
+  
+  if(particles.length > 0 || particles.length === 0 && performance.now() < 10000){
+    requestAnimationFrame(loop);
+  }
+}
+
+$('finish').onclick=()=>{
+  fireworks();
+  $('finish').textContent = "Feuerwerk läuft! 🎇";
+};
+
+$('backToPage2').onclick=()=>{
+  currentPage = 2;
+  show('page2');
+};
+</script>
+</body>
+</html>
